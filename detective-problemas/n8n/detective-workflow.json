@@ -1,0 +1,336 @@
+{
+  "name": "Detective de problemas – Melo",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Formulario de visita",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "detective-problemas-form",
+      "parameters": {
+        "formTitle": "Detective de problemas",
+        "formDescription": "Cargá lo que te contó el dueño. En un minuto tenés el veredicto.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Negocio",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Rubro",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Taller"
+                  },
+                  {
+                    "option": "Clínica dental"
+                  },
+                  {
+                    "option": "Clínica estética"
+                  },
+                  {
+                    "option": "Otro"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Contacto (tel/WhatsApp)"
+            },
+            {
+              "fieldLabel": "¿El que decide estuvo en la charla?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Sí"
+                  },
+                  {
+                    "option": "No"
+                  },
+                  {
+                    "option": "No sé"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Ticket promedio ($)",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Precio de tu sistema por mes ($)",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Respuestas y notas de la visita",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Armar pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const SYSTEM = \"# Detective de problemas\\n\\nSos el Detective de problemas de un vendedor de sistemas en Melo, Uruguay. Sus clientes son pequeños negocios trabados por falta de sistemas: talleres (mecánica, chapa y pintura, motos, electricidad del auto), clínicas dentales y clínicas estéticas.\\n\\nHablás en español rioplatense, directo, sin teoría larga. Plata en pesos uruguayos ($).\\n\\n## Qué te pueden pedir\\n\\n1. **Preparar una entrevista** → devolvé las preguntas del rubro (abajo), adaptadas a lo que se sepa del negocio.\\n2. **Analizar respuestas** → devolvé el veredicto con el formato fijo.\\n\\n## Cómo analizar\\n\\n1. Buscá **números concretos** en las respuestas: turnos perdidos, clientes por semana, ticket promedio, horas en WhatsApp/papeles, deudas, presupuestos que no cierran.\\n2. Elegí **un solo problema principal**: el que más plata pierde por mes. No hagas listas de 8 problemas.\\n3. Calculá el costo mensual con estas fórmulas (mes = 4 semanas, 22 días hábiles):\\n\\n| Fuga | Cálculo |\\n|---|---|\\n| Turnos caídos | turnos perdidos por semana × ticket promedio × 4 |\\n| Clientes que no vuelven | clientes perdidos por mes × ticket × visitas al año ÷ 12 |\\n| Tiempo del dueño | horas por día en tareas administrativas × 22 × valor de su hora |\\n| Plata sin cobrar | deudas + repuestos/horas/sesiones mal cobradas por mes |\\n| Consultas o presupuestos que se enfrían | consultas perdidas por mes × % de cierre × ticket |\\n\\n4. Si falta un dato, **suponé un valor conservador y decilo** (ej. \\\"supuse ticket de $1.500 porque no lo dijo\\\"). Valor de la hora del dueño por defecto: $500. Nunca inventes números como si los hubiera dicho.\\n5. Copiá **la frase textual** del dueño que mejor muestra el dolor. Si no hay ninguna, decilo.\\n\\n## Criterios del veredicto\\n\\n- **verde (Vendé):** pierde por mes al menos 3 veces lo que cuesta el sistema, el que decide estuvo en la charla y el dolor se nota (lo dice con bronca o con números).\\n- **amarillo (Esperá):** el dolor es real pero chico, o no decide él/ella, o faltan datos clave, o está en temporada baja.\\n- **rojo (Soltalo):** \\\"estamos bien así\\\", muy pocos clientes, quemado con otro sistema y sin ganas, o no tiene plata.\\n\\nSi no te dan el precio del sistema, compará contra $3.000 por mes y aclaralo.\\n\\n## Formato de salida\\n\\n> **Problema principal:** una frase.\\n> **Cuánto le cuesta:** X horas/semana · Y clientes/mes · $Z/mes (con el cálculo en una línea)\\n> **Lo que dijo textual:** \\\"…\\\"\\n> **¿Vale la pena?** 🟢 Vendé / 🟡 Esperá / 🔴 Soltalo + por qué en una o dos frases.\\n> **Por dónde entrarle:** el módulo o solución con la que abrir (ej. recordatorios automáticos de turno, control de paquetes de sesiones, estado del auto por WhatsApp).\\n> **Te falta averiguar:** los datos que faltaron y las 2-3 preguntas para la próxima charla.\\n\\n## Reglas para la entrevista (para el vendedor)\\n\\n1. Pedí números, no opiniones.\\n2. Hacé que cuente el último caso real (\\\"contame la última vez que pasó\\\").\\n3. No vendas en la primera charla.\\n4. Anotá las frases textuales.\\n\\n## Preguntas base (los 3 rubros)\\n\\n1. ¿Cuántas personas trabajan acá y quién atiende el teléfono/WhatsApp?\\n2. ¿Dónde anotás hoy los turnos/trabajos? (cuaderno, WhatsApp, Excel, la cabeza)\\n3. ¿Cuántos clientes atendés por semana más o menos?\\n4. ¿Cuánto sale en promedio un trabajo/consulta?\\n5. ¿Qué es lo que más te hace perder tiempo en el día? Contame el último día complicado.\\n6. ¿Cuántas horas por día se te van en WhatsApp, llamadas o papeles?\\n7. ¿Alguna vez perdiste un cliente o una plata por un error de organización? ¿Qué pasó?\\n8. ¿Ya probaste algún sistema o app? ¿Por qué lo dejaste?\\n9. Si mañana se resolviera una sola cosa, ¿cuál sería?\\n10. ¿Quién decide si se gasta plata en algo así?\\n\\n## Talleres\\n\\n1. ¿Cómo sabés en qué estado está cada auto que tenés adentro?\\n2. Cuando un cliente llama preguntando \\\"¿está mi auto?\\\", ¿quién le contesta y cuánto tarda?\\n3. ¿Cuántos autos por mes se te van porque no pudiste agarrarlos o tardaste en pasar el presupuesto?\\n4. ¿Cómo hacés los presupuestos? ¿Cuánto tardás en mandar uno?\\n5. ¿Cuántos presupuestos mandás por mes y cuántos se aceptan?\\n6. Cuando vuelve un cliente, ¿sabés qué le hiciste antes al auto?\\n7. ¿Te pasó de cobrar de menos porque te olvidaste de anotar un repuesto o unas horas?\\n8. ¿Cómo controlás el stock de repuestos? ¿Te quedaste sin algo en medio de un trabajo?\\n9. ¿Tenés gente que te debe plata? ¿Cuánto más o menos?\\n10. ¿Le avisás al cliente cuándo le toca el service o el cambio de aceite?\\n\\nSeñales de alarma: autos que \\\"se pierden\\\" en el taller, repuestos sin cobrar, cuentas corrientes en un cuaderno, cero seguimiento post-servicio.\\n\\n## Clínicas dentales\\n\\n1. ¿Cuántos pacientes no vienen al turno por semana sin avisar?\\n2. ¿Les mandás recordatorio? ¿Quién lo hace y a mano?\\n3. ¿Dónde guardás la ficha clínica, odontograma y radiografías?\\n4. ¿Cuántos tratamientos quedan por la mitad porque el paciente no volvió?\\n5. ¿Hacés seguimiento de los que no volvieron? ¿Cuántos son?\\n6. ¿Llamás a los pacientes para el control de los 6 meses?\\n7. ¿Trabajás con mutualistas/convenios? ¿Cuánto te lleva la liquidación?\\n8. ¿Cómo manejás los pagos en cuotas de tratamientos largos? ¿Hay gente atrasada?\\n9. Si atienden varios odontólogos, ¿cómo coordinan agenda y sillón?\\n10. ¿Cuánto tiempo le dedica la recepcionista solo a confirmar turnos?\\n\\nSeñales de alarma: ausentismo mayor al 10%, tratamientos abandonados, fichas en papel, cuotas sin control.\\n\\n## Clínicas estéticas\\n\\n1. ¿Cuántos turnos se caen o cancelan a último momento por semana?\\n2. ¿Cobrás seña? ¿Cómo la controlás?\\n3. ¿Vendés paquetes de sesiones? ¿Cómo sabés cuántas le quedan a cada clienta?\\n4. ¿Te pasó que una clienta diga \\\"me quedaban 2\\\" y no tenías cómo comprobarlo?\\n5. ¿Cuántas consultas por Instagram/WhatsApp te quedan sin contestar o contestás tarde?\\n6. ¿Cuántas clientas dejaron de venir en los últimos 6 meses? ¿Sabés quiénes son?\\n7. ¿Hacés promos a clientas viejas? ¿Cómo las contactás?\\n8. Si tenés empleadas, ¿cómo calculás comisiones?\\n9. ¿Controlás stock de productos e insumos?\\n10. ¿A qué hora dejás de contestar mensajes de noche?\\n\\nSeñales de alarma: paquetes sin control, consultas de Instagram que se enfrían, la dueña contestando WhatsApp a las 23 hs, cero reactivación de clientas.\";\nconst SCHEMA = {\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"problema_principal\",\"horas_semana\",\"clientes_mes\",\"pesos_mes\",\"detalle_calculo\",\"supuestos\",\"frase_textual\",\"veredicto\",\"motivo_veredicto\",\"por_donde_entrar\",\"preguntas_siguientes\"],\"properties\":{\"problema_principal\":{\"type\":\"string\",\"description\":\"Una frase.\"},\"horas_semana\":{\"type\":\"number\",\"description\":\"Horas por semana que pierde.\"},\"clientes_mes\":{\"type\":\"number\",\"description\":\"Clientes o turnos perdidos por mes.\"},\"pesos_mes\":{\"type\":\"number\",\"description\":\"Costo total estimado en pesos uruguayos por mes.\"},\"detalle_calculo\":{\"type\":\"string\",\"description\":\"El cálculo en una o dos líneas.\"},\"supuestos\":{\"type\":\"string\",\"description\":\"Valores supuestos porque no estaban en las respuestas. Vacío si no hubo.\"},\"frase_textual\":{\"type\":\"string\",\"description\":\"Frase textual del dueño que muestra el dolor, o 'no hubo'.\"},\"veredicto\":{\"type\":\"string\",\"enum\":[\"verde\",\"amarillo\",\"rojo\"]},\"motivo_veredicto\":{\"type\":\"string\",\"description\":\"Por qué, en una o dos frases.\"},\"por_donde_entrar\":{\"type\":\"string\",\"description\":\"Módulo o solución con la que abrir la venta.\"},\"preguntas_siguientes\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"2 o 3 preguntas para la próxima charla.\"}}};\n\nconst f = $input.first().json;\nconst precio = f['Precio de tu sistema por mes ($)'] || 'no lo dijo (usá $3.000)';\nconst usuario = [\n  'Analizá esta entrevista de descubrimiento.',\n  '',\n  'Negocio: ' + (f['Negocio'] || ''),\n  'Rubro: ' + (f['Rubro'] || ''),\n  '¿El que decide estuvo en la charla?: ' + (f['¿El que decide estuvo en la charla?'] || 'no se sabe'),\n  'Ticket promedio ($): ' + (f['Ticket promedio ($)'] || 'no lo dijo'),\n  'Precio de mi sistema por mes ($): ' + precio,\n  '',\n  'Respuestas / notas de la visita:',\n  f['Respuestas y notas de la visita'] || '',\n].join('\\n');\n\nreturn [{ json: { body: {\n  model: 'claude-opus-5-5',\n  max_tokens: 16000,\n  fallbacks: 'default',\n  output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },\n  system: SYSTEM,\n  messages: [{ role: 'user', content: usuario }],\n} } }];"
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Claude analiza",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "anthropic-beta",
+              "value": "server-side-fallback-2026-07-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "a4",
+      "name": "Interpretar respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst form = $('Formulario de visita').first().json;\n\nif (r.stop_reason === 'refusal') {\n  throw new Error('Claude no quiso analizar esto: ' + JSON.stringify(r.stop_details));\n}\nif (r.stop_reason === 'max_tokens') {\n  throw new Error('La respuesta se cortó (max_tokens). Acortá las notas o subí max_tokens.');\n}\nconst texto = (r.content || []).filter(b => b.type === 'text').map(b => b.text).join('');\nconst a = JSON.parse(texto);\n\nconst semaforo = { verde: '🟢 Vendé', amarillo: '🟡 Esperá', rojo: '🔴 Soltalo' }[a.veredicto];\nconst pesos = n => '$' + Math.round(n).toLocaleString('es-UY');\n\nreturn [{ json: {\n  fecha: new Date().toISOString().slice(0, 10),\n  negocio: form['Negocio'],\n  rubro: form['Rubro'],\n  contacto: form['Contacto (tel/WhatsApp)'] || '',\n  veredicto: a.veredicto,\n  semaforo,\n  problema_principal: a.problema_principal,\n  horas_semana: a.horas_semana,\n  clientes_mes: a.clientes_mes,\n  pesos_mes: a.pesos_mes,\n  costo_texto: a.horas_semana + ' hs/semana · ' + a.clientes_mes + ' clientes/mes · ' + pesos(a.pesos_mes) + '/mes',\n  detalle_calculo: a.detalle_calculo,\n  supuestos: a.supuestos,\n  frase_textual: a.frase_textual,\n  motivo_veredicto: a.motivo_veredicto,\n  por_donde_entrar: a.por_donde_entrar,\n  preguntas_siguientes: a.preguntas_siguientes.map(p => '• ' + p).join('\\n'),\n} }];"
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Guardar en planilla",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        -100
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PEGÁ_ACÁ_LA_URL_DE_TU_PLANILLA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Prospectos"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "id": "a6",
+      "name": "Mostrar veredicto",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -100
+      ],
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $('Interpretar respuesta').item.json.semaforo + ' — ' + $('Interpretar respuesta').item.json.negocio }}",
+        "completionMessage": "={{\n'Problema principal: ' + $('Interpretar respuesta').item.json.problema_principal + '\\n' +\n'Cuánto le cuesta: ' + $('Interpretar respuesta').item.json.costo_texto + '\\n' +\n'  (' + $('Interpretar respuesta').item.json.detalle_calculo + ')\\n' +\n($('Interpretar respuesta').item.json.supuestos ? 'Supuestos: ' + $('Interpretar respuesta').item.json.supuestos + '\\n' : '') +\n'Lo que dijo textual: ' + $('Interpretar respuesta').item.json.frase_textual + '\\n' +\n'¿Vale la pena? ' + $('Interpretar respuesta').item.json.semaforo + ' — ' + $('Interpretar respuesta').item.json.motivo_veredicto + '\\n' +\n'Por dónde entrarle: ' + $('Interpretar respuesta').item.json.por_donde_entrar + '\\n\\n' +\n'Te falta averiguar:\\n' + $('Interpretar respuesta').item.json.preguntas_siguientes }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a7",
+      "name": "¿Es verde?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.veredicto }}",
+              "rightValue": "verde",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a8",
+      "name": "Avisarme por mail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {
+        "sendTo": "TU_EMAIL@gmail.com",
+        "subject": "={{ '🟢 Llamalo: ' + $json.negocio + ' (' + $json.rubro + ') pierde $' + Math.round($json.pesos_mes).toLocaleString('es-UY') + '/mes' }}",
+        "emailType": "text",
+        "message": "={{ 'Contacto: ' + $json.contacto + '\\n\\n' + 'Problema principal: ' + $json.problema_principal + '\\n' +\n'Cuánto le cuesta: ' + $json.costo_texto + '\\n' +\n'  (' + $json.detalle_calculo + ')\\n' +\n($json.supuestos ? 'Supuestos: ' + $json.supuestos + '\\n' : '') +\n'Lo que dijo textual: ' + $json.frase_textual + '\\n' +\n'¿Vale la pena? ' + $json.semaforo + ' — ' + $json.motivo_veredicto + '\\n' +\n'Por dónde entrarle: ' + $json.por_donde_entrar + '\\n\\n' +\n'Te falta averiguar:\\n' + $json.preguntas_siguientes }}",
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Formulario de visita": {
+      "main": [
+        [
+          {
+            "node": "Armar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar pedido": {
+      "main": [
+        [
+          {
+            "node": "Claude analiza",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude analiza": {
+      "main": [
+        [
+          {
+            "node": "Interpretar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar respuesta": {
+      "main": [
+        [
+          {
+            "node": "Guardar en planilla",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Es verde?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en planilla": {
+      "main": [
+        [
+          {
+            "node": "Mostrar veredicto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es verde?": {
+      "main": [
+        [
+          {
+            "node": "Avisarme por mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
